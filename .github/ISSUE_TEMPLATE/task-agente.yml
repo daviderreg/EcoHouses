@@ -1,0 +1,54 @@
+name: Task per agente (Use Case / WP)
+description: Modulo standard per pianificare e implementare un Use Case o Work Package con pipeline agentica
+title: "[WP 4.X] UC0X: "
+labels: ["task-agente"]
+body:
+  - type: input
+    id: uc
+    attributes:
+      label: Caso d'uso e Codice WBS (Notion)
+      description: Indica il codice WBS/Notion e il Caso d'uso di riferimento
+      placeholder: "WP 4.3 – UC02 Diagnosi Energetica di Quartiere e Privacy (N>=5)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: specifica
+    attributes:
+      label: Specifica (file testuali da leggere)
+      description: Elenca SOLO i file in docs/ strettamente necessari per questo task
+      placeholder: |
+        - docs/rad/uc/UC02_DiagnosiQuartiere.md
+        - docs/modelli/seq_uc01_uc02.puml
+        - docs/modelli/class.puml (classi: Neighborhood, House, Measurement, NeighborhoodService)
+    validations:
+      required: true
+
+  - type: textarea
+    id: ambito
+    attributes:
+      label: Ambito (file, classi, endpoint e componenti da toccare)
+      description: Limita con precisione i file autorizzati dal piano
+      placeholder: |
+        - backend/app/services/neighborhood_service.py (calcolo aggregazione + filtro N>=5)
+        - backend/app/routers/neighborhoods.py (GET /api/v1/neighborhoods/{id}/summary)
+        - frontend/src/pages/NeighborhoodDashboard.tsx
+    validations:
+      required: true
+
+  - type: textarea
+    id: verifica
+    attributes:
+      label: Test frame da coprire (Category Partition)
+      description: Elenca gli ID dei test frame e il relativo file in docs/test/
+      placeholder: "TF01–TF08 in docs/test/cp_uc02.md (incluso caso limite N=4 soppresso e N=5 visibile)"
+    validations:
+      required: true
+
+  - type: input
+    id: notion_link
+    attributes:
+      label: Riferimento Card Notion
+      placeholder: "Link o ID card nella Master Tasklist"
+    validations:
+      required: false

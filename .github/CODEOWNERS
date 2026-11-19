@@ -1,0 +1,32 @@
+# ==============================================================================
+# C18 - EcoHouses | CODEOWNERS
+# Sostituire i placeholder (@pm-..., @tm1-...) con gli username GitHub reali
+# prima di attivare la regola "Require review from Code Owners" nel Ruleset.
+#
+# Mappatura Placeholder -> Membri del Team:
+#   @pm-davide      -> Davide Reggiani (PM - DR)
+#   @pm-gaetano     -> Gaetano Vito Faraco (PM - GF)
+#   @tm1-cecilia    -> Cecilia De Chiara (Team Leader / TM1 - UC1)
+#   @tm2-marco      -> Marco Calogero (TM2 - UC2)
+#   @tm3-alessandro -> Alessandro Ruotolo (TM3 - UC3)
+#   @tm4-diego      -> Diego Luongo (TM4 - UC4)
+#   @tm5-bernardino -> Bernardino Celetta (TM5 - UC5)
+# ==============================================================================
+
+# Regola di default: revisione tecnica affidata al Team Leader o a un peer TM
+* @tm1-cecilia @tm2-marco @tm3-alessandro @tm4-diego @tm5-bernardino
+
+# Layer condivisi (Model & Repository/Storage): proprietà tecnica del Team Leader (TM1)
+/backend/app/models/ @tm1-cecilia
+/backend/app/repositories/ @tm1-cecilia
+/backend/alembic/ @tm1-cecilia
+
+# Governance della pipeline agentica, modelli e dipendenze: approvazione obbligatoria dei PM
+/AGENTS.md @pm-davide @pm-gaetano
+/CLAUDE.md @pm-davide @pm-gaetano
+/.claude/ @pm-davide @pm-gaetano
+/.github/ @pm-davide @pm-gaetano
+/docs/modelli/ @pm-davide @pm-gaetano
+/docs/sdd/ @pm-davide @pm-gaetano
+/backend/pyproject.toml @pm-davide @pm-gaetano
+/frontend/package.json @pm-davide @pm-gaetano

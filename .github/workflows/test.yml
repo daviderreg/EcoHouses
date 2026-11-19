@@ -1,0 +1,51 @@
+name: Agente tester
+
+on:
+  pull_request:
+    types: [labeled]
+
+concurrency:
+  group: agente-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event.label.name == 'fase:test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: |
+          if [ -f backend/pyproject.toml ]; then pip install -e "./backend[dev]"; fi
+          if [ -f frontend/package-lock.json ]; then (cd frontend && npm ci); fi
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Segui rigorosamente le istruzioni di .claude/agents/tester.md e AGENTS.md.
+            Recupera caso d'uso e test frame dall'issue collegata alla PR #${{ github.event.pull_request.number }}.
+            Scrivi un test per ogni frame della Category Partition in backend/tests/ e/o frontend/src/__tests__/, eseguendo pytest / vitest.
+            Fai commit e push dei soli file di test sul branch della PR.
+            Se un test fallisce non toccare il codice applicativo e non alterare il test: elenca i frame falliti in un commento sulla PR.
+          claude_args: >-
+            --max-turns 30
+            --allowedTools Read Write Glob Grep "Bash(pytest:*)" "Bash(npm:*)" "Bash(npx:*)" "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push:*)" "Bash(gh pr view:*)" "Bash(gh pr comment:*)" "Bash(gh issue view:*)"

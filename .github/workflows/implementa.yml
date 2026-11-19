@@ -1,0 +1,50 @@
+name: Agente implementatore
+
+on:
+  issues:
+    types: [labeled]
+
+concurrency:
+  group: agente-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  implementa:
+    if: github.event.label.name == 'fase:implementazione'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: |
+          if [ -f backend/pyproject.toml ]; then pip install -e "./backend[dev]"; fi
+          if [ -f frontend/package-lock.json ]; then (cd frontend && npm ci); fi
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Implementa il piano approvato nei commenti dell'issue #${{ github.event.issue.number }}.
+            Rispetta rigorosamente tutte le regole di AGENTS.md.
+            Crea un branch dedicato (es. ucNN-nome), implementa solo i file dell'ambito approvato, esegui i controlli locali (ruff, pytest, eslint, tsc, vitest).
+            Non modificare test preesistenti e non aggiungere dipendenze non approvate.
+            Al termine apri una Pull Request in bozza (gh pr create --draft) compilando .github/pull_request_template.md e includendo "Closes #${{ github.event.issue.number }}".
+          claude_args: >-
+            --max-turns 40
+            --allowedTools Read Edit Write Glob Grep "Bash(pytest:*)" "Bash(ruff:*)" "Bash(npm:*)" "Bash(npx:*)" "Bash(git:*)" "Bash(gh issue view:*)" "Bash(gh pr create:*)"

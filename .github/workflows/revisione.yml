@@ -1,0 +1,33 @@
+name: Agente revisore
+
+on:
+  pull_request:
+    types: [ready_for_review]
+
+concurrency:
+  group: agente-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  revisione:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Segui rigorosamente le istruzioni di .claude/agents/revisore.md.
+            Confronta la diff della PR #${{ github.event.pull_request.number }} con i modelli in docs/modelli/, docs/sdd/ e con il caso d'uso indicato nella PR.
+            Pubblica un commento strutturato nella PR con l'elenco puntuale delle differenze rilevate (o conferma esplicita di conformità). Non modificare alcun file.
+          claude_args: >-
+            --max-turns 20
+            --allowedTools Read Glob Grep "Bash(gh pr diff:*)" "Bash(gh pr view:*)" "Bash(gh pr comment:*)"
